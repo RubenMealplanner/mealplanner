@@ -137,7 +137,7 @@ export default function MealPlanner() {
     const seasonalHint = genSeasonal && currentSeason ? `IMPORTANT - Fruits & légumes de saison uniquement (${MONTHS_FR[month]} en France): Légumes: ${currentSeason.legumes.join(", ")}. Fruits: ${currentSeason.fruits.join(", ")}.` : "";
     const prompt = `Tu es un chef cuisinier familial. Génère exactement ${genCount} recettes ORIGINALES adaptées à une famille avec jeunes enfants.\nRÈGLES: NE PAS reproduire: ${existingNames}. ${cuisineHint} ${typeHint} ${excludeHint} ${seasonalHint}\nRéponds UNIQUEMENT en JSON valide, sans backticks ni markdown:\n[{"name":"...","servings":4,"time":"30 min","cuisine":"Française","type":"Rapide (<20min)","difficulty":"facile","price":1,"ingredients":[{"name":"...","qty":500,"unit":"g","cat":"Épicerie"}],"steps":["..."]}]\nPour "difficulty": "facile","moyen","difficile","chef". Pour "price": 1=<3€, 2=3-6€, 3=6-12€, 4=>12€.\nCatégories: "Fruits & Légumes","Viandes & Poissons","Produits laitiers","Épicerie","Surgelés","Boulangerie","Boissons","Autre".`;
     try {
-      const resp = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: "claude-sonnet-4-20250514", max_tokens: 4000, messages: [{ role: "user", content: prompt }] }) });
+      const resp = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: "claude-sonnet-4-20250514", max_tokens: 4000, messages: [{ role: "user", content: prompt }] }) });
       const data = await resp.json();
       const text = data.content?.map(b => b.text || "").join("") || "";
       const clean = text.replace(/```json|```/g, "").trim();
